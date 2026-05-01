@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deku System - Echo Glade</title>
+<style>
+body { margin:0; font-family:'Segoe UI'; background:#020504; color:#d8ffe7; }
+
+nav{display:flex;justify-content:center;gap:20px;padding:20px;}
+nav button{border:1px solid #6affc1;background:transparent;color:#6affc1;padding:10px 20px;border-radius:20px;cursor:pointer;}
+nav button:hover{background:#6affc1;color:#022;}
+
+.section{display:none;padding:40px;} .active{display:block;}
+
+.avatar{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#6affc1,transparent);animation:aura 2s infinite alternate;}
+@keyframes aura{from{box-shadow:0 0 10px #6affc1;}to{box-shadow:0 0 30px #6affc1;}}
+
+.exp-bar{height:20px;background:#111;border-radius:10px;overflow:hidden;}
+.exp-fill{height:100%;width:70%;background:#6affc1;}
+
+.skills span{display:inline-block;margin:5px;padding:10px;border:1px solid #6affc1;cursor:pointer;}
+
+.mission{margin:10px 0;padding:10px;border:1px solid #6affc1;cursor:pointer;}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;}
+.card{padding:20px;border:1px solid #6affc1;text-align:center;cursor:pointer;}
+.card:hover{background:rgba(106,255,193,0.2);} 
+
+.popup{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#022;padding:15px;display:none;}
+
+.details{margin-top:20px;padding:15px;border:1px solid #6affc1;display:none;}
+</style>
+</head>
+<body>
+
+<nav>
+<button onclick="showSection('profile')">Profile</button>
+<button onclick="showSection('missions')">Missions</button>
+<button onclick="showSection('compat')">Compatibility</button>
+</nav>
+
+<div id="profile" class="section active">
+<div class="avatar"></div>
+<h1>Deku</h1>
+<p>Level 51</p>
+<div class="exp-bar"><div class="exp-fill"></div></div>
+<p>Quirk: One For All</p>
+<div class="skills">
+<span>Black Whip</span>
+<span>Float</span>
+<span>Danger Sense</span>
+<span onclick="unlockSkill(this)">[LOCKED]</span>
+</div>
+</div>
+
+<div id="missions" class="section">
+<div class="mission" onclick="completeMission(this,true,'branch1')">Kill enemies 10 times!</div>
+<div class="mission" onclick="completeMission(this,false)">Secret boss</div>
+<div class="mission" onclick="completeMission(this,true,'branch2')">Win 3 battles</div>
+</div>
+
+<div id="compat" class="section">
+<div class="grid">
+<div class="card" onclick="ally('Dynamight',95,'Explosive synergy. High combat efficiency.')">Dynamight</div>
+<div class="card" onclick="ally('Shoto',75,'Balanced offense and defense.')">Shoto</div>
+<div class="card" onclick="ally('Pinky',45,'Flexible movement and support.')">Pinky</div>
+<div class="card" onclick="ally('Chargebolt',45,'Area stun capability.')">Chargebolt</div>
+<div class="card" onclick="ally('Cellophane',25,'Mobility and capture support.')">Cellophane</div>
+<div class="card" onclick="ally('Red Riot',30,'Defense tank synergy.')">Red Riot</div>
+</div>
+<div id="details" class="details"></div>
+</div>
+
+<div id="popup" class="popup"></div>
+
+<script>
+function showSection(id){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+/* SOUND FIX using Web Audio (works better than mp3 autoplay issues) */
+function beep(freq=500){
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+const osc=ctx.createOscillator();
+osc.type='sine'; osc.frequency.value=freq;
+osc.connect(ctx.destination);
+osc.start();
+setTimeout(()=>{osc.stop();ctx.close();},100);
+}
+
+function showPopup(t){
+let p=document.getElementById('popup');
+p.innerText=t; p.style.display='block';
+setTimeout(()=>p.style.display='none',2000);
+}
+
+function completeMission(el,success,branch){
+beep(600);
+if(success){
+showPopup('Mission Achieved!');
+el.remove();
+
+/* BRANCHING MISSIONS */
+if(branch==='branch1'){
+addMission('Defeat Elite Enemy', true);
+}
+if(branch==='branch2'){
+addMission('Protect Ally for 2 minutes', false);
+}
+
+}else{
+showPopup("Deku hasn't completed this quest yet!");
+}
+}
+
+function addMission(text,success){
+let m=document.createElement('div');
+m.className='mission';
+m.innerText=text;
+m.onclick=()=>completeMission(m,success);
+document.getElementById('missions').appendChild(m);
+}
+
+function ally(name,points,desc){
+beep(800);
+showPopup(name+' Ally Points: '+points);
+let d=document.getElementById('details');
+d.style.display='block';
+d.innerHTML=`<h3>${name}</h3><p>Ally Points: ${points}</p><p>${desc}</p>`;
+}
+
+function unlockSkill(el){
+beep(1000);
+el.innerText='Smokescreen (Unlocked!)';
+el.style.background='#6affc1';
+showPopup('New Skill Unlocked!');
+}
+</script>
+
+</body>
+</html>
